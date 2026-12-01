@@ -71,8 +71,74 @@ def build_report(alerts, start, end, top_n, time_bucket="hour"):
     valid = [a for a in alerts if _is_valid(a)]
     summary = build_summary(valid)
     summary["skipped_records"] = len(alerts) - len(valid)
+    n = max(int(top_n), 0)
+    by_sid = build_sid_stats(valid)
+    by_classtype = build_classtype_stats(valid)
+    src_rows, dst_rows = build_ip_stats(valid)
     return {
         "period": {"from": _to_iso(start), "to": _to_iso(end)},
         "generated_at": datetime.now(timezone.utc).isoformat(),
+        "top_n": n,
         "summary": summary,
+        "by_sid": by_sid,
+        "top_sids": by_sid[:n],
+        "by_classtype": by_classtype,
+        "top_src_ips": src_rows[:n],
+        "top_dst_ips": dst_rows[:n],
     }
+
+
+def _rank(groups, key_name):
+    """Turn {key: row} into a list ranked by events desc, then key asc."""
+    rows = [dict(row, **{key_name: key}) for key, row in groups.items()]
+    return sorted(rows, key=lambda r: (-r["events"], r[key_name]))
+
+
+def _group(alerts, key_of, extra=None):
+    """Group alerts by key. Count alert records and events (sum of count)."""
+    groups = {}
+    for alert in alerts:
+        key = key_of(alert)
+        row = groups.setdefault(key, {"alerts": 0, "events": 0})
+        if extra and "msg" not in row:
+            row.update(extra(alert))
+        row["alerts"] += 1
+        row["events"] += alert["count"]
+    return groups
+
+
+def _value_rows(alerts, field, default=None):
+    """Rank alerts by one field. Each row is {value, alerts, events}."""
+    def key_of(alert):
+        value = alert.get(field)
+        return str(value) if value not in (None, "") else (default or UNKNOWN)
+    return _rank(_group(alerts, key_of), "value")
+
+
+def build_sid_stats(alerts):
+    """Return rows {sid, msg, classtype, alerts, events}, ranked."""
+    def sid_of(alert):
+        return alert.get("sid")
+
+    def details(alert):
+        return {"msg": alert.get("msg"), "classtype": alert.get("classtype")}
+
+    groups = _group(alerts, sid_of, details)
+    # A SID that is not an integer sorts after all integer SIDs.
+    rows = [dict(row, sid=sid) for sid, row in groups.items()]
+    def order(row):
+        sid = row["sid"]
+        is_int = isinstance(sid, int)
+        return (-row["events"], not is_int, sid if is_int else str(sid))
+
+    return sorted(rows, key=order)
+
+
+def build_classtype_stats(alerts):
+    """Return rows {value, alerts, events} per classtype, ranked."""
+    return _value_rows(alerts, "classtype")
+
+
+def build_ip_stats(alerts):
+    """Return (source rows, destination rows), each ranked."""
+    return _value_rows(alerts, "src_ip"), _value_rows(alerts, "dst_ip")
