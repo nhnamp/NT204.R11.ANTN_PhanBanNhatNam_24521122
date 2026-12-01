@@ -1,0 +1,35 @@
+# Alert module settings. Relative paths are relative to this file's folder.
+
+# Map the rule priority to a severity.
+# Severity order: CRITICAL > HIGH > MEDIUM > LOW.
+[severity]
+1 = "CRITICAL"
+2 = "HIGH"
+3 = "MEDIUM"
+4 = "LOW"
+# Used when the priority is missing or not listed above.
+default = "MEDIUM"
+
+[filter]
+# Drop alerts below this severity.
+min_severity = "LOW"
+# Never store alerts for these rule IDs. They are only counted.
+suppress_sids = []
+# Keep only these values. An empty list means no limit.
+src_ips = []
+dst_ips = []
+protocols = []
+
+[aggregation]
+# Merge repeated events with the same (sid, src_ip, dst_ip) into one alert.
+enabled = true
+# The window starts at the first event of the group.
+window_seconds = 60
+
+[storage]
+type = "jsonl"
+path = "../alerts.jsonl"
+
+[report]
+# Number of rows in the "top" tables of the report.
+top_n = 10
