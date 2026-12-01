@@ -1,0 +1,118 @@
+{
+  "period": {
+    "from": null,
+    "to": null
+  },
+  "generated_at": "2026-12-01T13:45:43.409860+00:00",
+  "top_n": 2,
+  "summary": {
+    "total_alerts": 10,
+    "total_events": 10,
+    "severity": {
+      "CRITICAL": 0,
+      "HIGH": 10,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "skipped_records": 0
+  },
+  "by_sid": [
+    {
+      "alerts": 5,
+      "events": 5,
+      "msg": "Rule 1201",
+      "classtype": "misc-activity",
+      "sid": 1201
+    },
+    {
+      "alerts": 3,
+      "events": 3,
+      "msg": "Rule 1202",
+      "classtype": "misc-activity",
+      "sid": 1202
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1203",
+      "classtype": "misc-activity",
+      "sid": 1203
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1204",
+      "classtype": "misc-activity",
+      "sid": 1204
+    }
+  ],
+  "top_sids": [
+    {
+      "alerts": 5,
+      "events": 5,
+      "msg": "Rule 1201",
+      "classtype": "misc-activity",
+      "sid": 1201
+    },
+    {
+      "alerts": 3,
+      "events": 3,
+      "msg": "Rule 1202",
+      "classtype": "misc-activity",
+      "sid": 1202
+    }
+  ],
+  "by_classtype": [
+    {
+      "alerts": 10,
+      "events": 10,
+      "value": "misc-activity"
+    }
+  ],
+  "top_src_ips": [
+    {
+      "alerts": 6,
+      "events": 6,
+      "value": "10.0.0.5"
+    },
+    {
+      "alerts": 3,
+      "events": 3,
+      "value": "10.0.0.6"
+    }
+  ],
+  "top_dst_ips": [
+    {
+      "alerts": 8,
+      "events": 8,
+      "value": "192.168.1.20"
+    },
+    {
+      "alerts": 2,
+      "events": 2,
+      "value": "192.168.1.30"
+    }
+  ],
+  "by_protocol": [
+    {
+      "alerts": 10,
+      "events": 10,
+      "value": "TCP"
+    }
+  ],
+  "by_application_protocol": [
+    {
+      "alerts": 10,
+      "events": 10,
+      "value": "HTTP"
+    }
+  ],
+  "time_bucket": "hour",
+  "timeline": [
+    {
+      "bucket": "2025-09-21T08:00:00+00:00",
+      "alerts": 10,
+      "events": 10
+    }
+  ]
+}

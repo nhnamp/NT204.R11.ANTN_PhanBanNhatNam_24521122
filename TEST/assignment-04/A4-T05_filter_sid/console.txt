@@ -1,0 +1,11 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T05_filter_sid/input/alerting.toml --detections TEST/assignment-04/A4-T05_filter_sid/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T05_filter_sid/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:01] HIGH sid=502 "Rule 502" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+alert events read: 4
+alerts stored: 1 (TEST/assignment-04/A4-T05_filter_sid/output/alerts.jsonl)
+events aggregated: 0
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 3
+  suppressed (2): sid 501 is suppressed
+  suppressed (1): sid 503 is suppressed
+exit code: 0

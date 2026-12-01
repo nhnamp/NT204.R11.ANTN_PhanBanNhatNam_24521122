@@ -1,0 +1,197 @@
+{
+  "period": {
+    "from": null,
+    "to": null
+  },
+  "generated_at": "2026-12-01T13:45:26.823341+00:00",
+  "top_n": 10,
+  "summary": {
+    "total_alerts": 9,
+    "total_events": 10,
+    "severity": {
+      "CRITICAL": 2,
+      "HIGH": 2,
+      "MEDIUM": 3,
+      "LOW": 2
+    },
+    "skipped_records": 0
+  },
+  "by_sid": [
+    {
+      "alerts": 1,
+      "events": 2,
+      "msg": "Rule 1101",
+      "classtype": "misc-activity",
+      "sid": 1101
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1102",
+      "classtype": "misc-activity",
+      "sid": 1102
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1103",
+      "classtype": "misc-activity",
+      "sid": 1103
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1104",
+      "classtype": "misc-activity",
+      "sid": 1104
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1105",
+      "classtype": "misc-activity",
+      "sid": 1105
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1106",
+      "classtype": "misc-activity",
+      "sid": 1106
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1107",
+      "classtype": "misc-activity",
+      "sid": 1107
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1108",
+      "classtype": "misc-activity",
+      "sid": 1108
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1109",
+      "classtype": "misc-activity",
+      "sid": 1109
+    }
+  ],
+  "top_sids": [
+    {
+      "alerts": 1,
+      "events": 2,
+      "msg": "Rule 1101",
+      "classtype": "misc-activity",
+      "sid": 1101
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1102",
+      "classtype": "misc-activity",
+      "sid": 1102
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1103",
+      "classtype": "misc-activity",
+      "sid": 1103
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1104",
+      "classtype": "misc-activity",
+      "sid": 1104
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1105",
+      "classtype": "misc-activity",
+      "sid": 1105
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1106",
+      "classtype": "misc-activity",
+      "sid": 1106
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1107",
+      "classtype": "misc-activity",
+      "sid": 1107
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1108",
+      "classtype": "misc-activity",
+      "sid": 1108
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1109",
+      "classtype": "misc-activity",
+      "sid": 1109
+    }
+  ],
+  "by_classtype": [
+    {
+      "alerts": 9,
+      "events": 10,
+      "value": "misc-activity"
+    }
+  ],
+  "top_src_ips": [
+    {
+      "alerts": 8,
+      "events": 9,
+      "value": "10.0.0.5"
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "value": "10.0.0.9"
+    }
+  ],
+  "top_dst_ips": [
+    {
+      "alerts": 9,
+      "events": 10,
+      "value": "192.168.1.20"
+    }
+  ],
+  "by_protocol": [
+    {
+      "alerts": 9,
+      "events": 10,
+      "value": "TCP"
+    }
+  ],
+  "by_application_protocol": [
+    {
+      "alerts": 9,
+      "events": 10,
+      "value": "HTTP"
+    }
+  ],
+  "time_bucket": "hour",
+  "timeline": [
+    {
+      "bucket": "2025-09-21T08:00:00+00:00",
+      "alerts": 9,
+      "events": 10
+    }
+  ]
+}

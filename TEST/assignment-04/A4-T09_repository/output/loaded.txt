@@ -1,0 +1,2 @@
+4 alerts loaded
+{"alert_id": "A01cc1538f3a1", "application_protocol": "HTTP", "classtype": "misc-activity", "count": 2, "dst_ip": "192.168.1.20", "dst_port": 80, "first_seen": "2025-09-21T08:00:00.000000+00:00", "first_seen_ts": 1758441600.0, "flow_id": "F901", "last_seen": "2025-09-21T08:00:20.000000+00:00", "last_seen_ts": 1758441620.0, "msg": "Rule 901", "priority": 1, "protocol": "TCP", "rev": 1, "severity": "CRITICAL", "sid": 901, "src_ip": "10.0.0.5", "src_port": 40000}

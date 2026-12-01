@@ -1,0 +1,14 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T02_priority_severity/input/alerting.toml --detections TEST/assignment-04/A4-T02_priority_severity/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T02_priority_severity/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:00] CRITICAL sid=201 "Rule 201" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:01] HIGH sid=202 "Rule 202" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:02] MEDIUM sid=203 "Rule 203" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:03] LOW sid=204 "Rule 204" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:04] LOW sid=205 "Rule 205" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:05] LOW sid=206 "Rule 206" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+alert events read: 6
+alerts stored: 6 (TEST/assignment-04/A4-T02_priority_severity/output/alerts.jsonl)
+events aggregated: 0
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 0
+exit code: 0

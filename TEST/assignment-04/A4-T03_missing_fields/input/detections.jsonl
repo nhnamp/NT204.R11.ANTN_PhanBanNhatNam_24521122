@@ -1,0 +1,9 @@
+{"timestamp": 1758441600.0, "sid": 301, "rev": 1, "msg": "Rule 301", "classtype": "misc-activity", "priority": 2, "protocol": "TCP", "application_protocol": "HTTP", "src_ip": "10.0.0.5", "src_port": 40000, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F301"}
+{"timestamp": 1758441601.0, "rev": 1, "msg": "Rule 302", "classtype": "misc-activity", "priority": 2, "protocol": "TCP", "application_protocol": "HTTP", "src_ip": "10.0.0.5", "src_port": 40000, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F302"}
+{"timestamp": 1758441602.0, "sid": 303, "rev": 1, "classtype": "misc-activity", "priority": 2, "protocol": "TCP", "application_protocol": "HTTP", "src_ip": "10.0.0.5", "src_port": 40000, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F303"}
+{"timestamp": 1758441603.0, "sid": 304, "rev": 1, "msg": "Rule 304", "classtype": "misc-activity", "priority": 2, "protocol": "TCP", "application_protocol": "HTTP", "src_ip": "not-an-ip", "src_port": 40000, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F304"}
+{"sid": 305, "rev": 1, "msg": "Rule 305", "classtype": "misc-activity", "priority": 2, "protocol": "TCP", "application_protocol": "HTTP", "src_ip": "10.0.0.5", "src_port": 40000, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F305"}
+{"timestamp": 1758441605.0, "sid": 306, "rev": 1, "msg": "Rule 306", "classtype": "misc-activity", "priority": 2, "application_protocol": "HTTP", "src_ip": "10.0.0.5", "src_port": 40000, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F306"}
+{"timestamp": 1758441606.0, "sid": 307, "rev": 1, "msg": "Rule 307", "classtype": "misc-activity", "priority": 2, "protocol": "TCP", "application_protocol": "HTTP", "src_ip": "10.0.0.5", "src_port": 99999, "dst_ip": "192.168.1.20", "dst_port": 80, "flow_id": "F307"}
+{this is not json
+[1, 2, 3]

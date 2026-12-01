@@ -8,6 +8,8 @@ Assignment 02 adds three stages after the parser: a **Decoder**, a **Preprocesso
 
 Assignment 03 adds the **Core Engine**. The engine reads Snort rules from `.rules` files, evaluates each enriched event against them, and writes one rule match record for each rule that matches. It reads the `normalized` view, the payload bytes, and the flow context of the Flow Tracker. It never reads a Scapy packet.
 
+Assignment 04 adds the **Alert and Report modules**. The Alert module turns each Detection Event (a rule match record of Assignment 03) into a stored alert. It maps the rule priority to a severity, filters, and merges repeated events. The Report module reads only the stored alerts and writes a text report and a JSON report. The Core Engine is unchanged. It only emits events.
+
 ## Contents
 
 1. [Overview and scope](#1-overview-and-scope)
@@ -217,6 +219,54 @@ Exit codes:
 | 1 | A file cannot be opened, live capture has no root permission, or the interface does not exist. The rule config cannot be read or is not valid, or an output file is one of the rule files. The program prints one error line and no traceback. |
 | 2 | The command line is not valid. For example, two sources, or two output options that name one file. |
 
+### Alert and report (Assignment 04)
+
+The alert stage reads the rule match records (Detection Events) and stores alerts in a JSON Lines file. It has two entry points:
+
+```bash
+# 1. After the rule engine, in the same command.
+python main.py --pcap tests/fixtures/rules/t13_multiple_matches/traffic.pcap --rules-config tests/fixtures/rules/t13_multiple_matches/rules.toml --alert-config config/alerting.toml --show-alerts
+
+# 2. On an existing matches file, with no packets.
+python main.py alert --alert-config config/alerting.toml --detections matches.jsonl --show-alerts
+```
+
+| Option | Meaning |
+|---|---|
+| `--alert-config FILE` | Read the alert config and turn on the alert module. In a capture run it needs `--rules-config`. |
+| `--detections FILE` | (`alert` command) The Detection Events file, one JSON object per line. |
+| `--alerts-output FILE` | Store the alerts in FILE, not in `storage.path` of the config. |
+| `--show-alerts` | Print one short line for each alert on stdout. |
+
+The alert stage reads `--matches-output` after the engine has closed it. A line that is not valid JSON, or an event with a missing or bad required field, is rejected with a reason and never stops the run. A new run appends its alerts to the file. The summary on stderr counts the events:
+
+```text
+alert events read: 9
+alerts stored: 2 (TEST/assignment-04/A4-T03_missing_fields/output/alerts.jsonl)
+events aggregated: 0
+events with a bad optional field: 1
+events rejected: 7
+  rejected (1): missing or invalid field: sid
+  ...
+events suppressed: 0
+```
+
+The `report` command reads only the alert file:
+
+```bash
+python main.py report --alert-config config/alerting.toml --from 2025-09-21T08:00:00 --to 2025-09-21T09:00:00 --top-n 5 --bucket minute --text-output report.txt --json-output report.json
+```
+
+| Option | Meaning |
+|---|---|
+| `--from TIME`, `--to TIME` | The period. ISO-8601 (a time with no zone means UTC) or epoch seconds. An alert is in the period when its time interval overlaps it. The default is no limit. |
+| `--top-n N` | Rows of the top tables. The default is `report.top_n` of the config. |
+| `--bucket hour` or `--bucket minute` | The step of the timeline. The default is `hour`. |
+| `--text-output FILE`, `--json-output FILE` | Write the report to a file. Without `--text-output`, the text report goes to stdout. |
+| `--alerts-output FILE` | Read the alerts from FILE, not from `storage.path`. |
+
+A missing alert file gives a valid empty report. A bad time, a bad `--top-n`, or a bad config gives one error line and a non-zero exit code (2 for a bad option, 1 for a bad config or file).
+
 ## 4. Architecture
 
 ![Architecture of the IDS. Live capture and PCAP import feed Pipeline.process. The events file skips it. The Enricher runs the Decoder, the Preprocessor, and the Flow Tracker. Two writers save the events and the flows. The rule config and the rule files feed the loader, the parser, and the rule repository once at the start. For each record, the evaluator, the matcher, and the generator write the rule matches. The parser also writes the rules report.](images/architecture.svg)
@@ -265,6 +315,44 @@ Three design rules hold the architecture together:
 - **One pipeline.** Live capture and PCAP import share every stage after the source. Only `cli.run` calls `Pipeline.process`.
 - **One enricher.** The three stages run inside `Enricher.process`, and only `cli.run` calls it. The stages read a `dict`, so an events file and a capture file take the same path.
 - **One library boundary.** Only `ids/capture/` and `ids/parsers/` import Scapy. An event holds JSON-compatible values only, so the rule engine never needs Scapy.
+
+### Alert and Report modules
+
+```text
+Core Engine ──> Detection Event (matches.jsonl)
+                     │
+                     ▼
+   build_alert ──> AlertFilter ──> Aggregator ──> JsonlAlertRepository (alerts.jsonl)
+   (validate,      (severity,      (sid+src+dst,         │
+    severity)       sid, ip,        window)              ▼
+                    protocol)                     query / load ──> build_report ──> text + JSON
+```
+
+The two modules never import the Core Engine. The alert stage reads a file of events. The report stage reads only the repository, so it needs no packet.
+
+| Module | Role |
+|---|---|
+| `ids/alert/config.py` | `load_alert_config`: reads the TOML file into one `AlertConfig`. A bad value raises `AlertConfigError` with the key name. |
+| `ids/alert/manager.py` | `build_alert`: checks the required fields, builds the Alert Object with a unique `alert_id`, and maps the priority to a severity. A bad optional field gives a partial alert. |
+| `ids/alert/filter.py` | `AlertFilter`: drops an alert by minimum severity, suppressed SID, source IP, destination IP, or protocol. |
+| `ids/alert/aggregator.py` | `Aggregator`: merges events with the same `(sid, src_ip, dst_ip)` inside a window that starts at the first event of the group. It keeps `first_seen`, `last_seen`, and `count`. |
+| `ids/alert/processor.py` | `AlertProcessor`: runs manager, filter, and aggregator. It counts rejected, suppressed, and partial events. |
+| `ids/alert/repository.py` | `JsonlAlertRepository`: `save`, `load`, and `query` by time, severity, SID, IP, and protocol. A corrupt line is skipped and counted. |
+| `ids/alert/output.py` | `format_alert_line`, `write_alerts`: one short line for each alert. |
+| `ids/report/stats.py` | `build_report`: totals, severity, SID, classtype, top IPs, protocols, and a timeline. |
+| `ids/report/render.py` | `render_text`, `write_report`: the text report and the JSON report. |
+| `ids/alert_cli.py` | The `alert` and `report` commands and the alert stage of a capture run. |
+
+The file `config/alerting.toml` is the example config. Relative paths in it are relative to the folder of the file.
+
+| Key | Meaning |
+|---|---|
+| `[severity]` `1 = "CRITICAL"` ... `default` | Map of the rule priority to a severity. `default` is used for a missing or unlisted priority. |
+| `[filter]` `min_severity` | Drop alerts below this severity. The order is CRITICAL, HIGH, MEDIUM, LOW. |
+| `[filter]` `suppress_sids`, `src_ips`, `dst_ips`, `protocols` | A SID in `suppress_sids` is counted and never stored. The other lists keep only the listed values. An empty list means no limit. |
+| `[aggregation]` `enabled`, `window_seconds` | Turn merging on or off, and set the window. |
+| `[storage]` `type`, `path` | Only `jsonl` is supported. The path of the alert file. |
+| `[report]` `top_n` | Rows of the top tables. |
 
 ## 5. Event schema
 
@@ -904,6 +992,22 @@ The cases A3-T01 to A3-T14 test the rule engine. Case A3-T*nn* is test case *nn*
 | [A3-T12](TEST/assignment-03/A3-T12_flags_dsize/) | `flags` and `dsize` | PASS |
 | [A3-T13](TEST/assignment-03/A3-T13_multiple_matches/) | One event matches two or more rules | PASS |
 | [A3-T14](TEST/assignment-03/A3-T14_match_record/) | Rule match record with every required field | PASS |
+| [A4-T01](TEST/assignment-04/A4-T01_valid_event/) | Valid Detection Event: Alert Object with a unique `alert_id` (pcap to alert) | PASS |
+| [A4-T02](TEST/assignment-04/A4-T02_priority_severity/) | Priority mapped to severity by the config | PASS |
+| [A4-T03](TEST/assignment-04/A4-T03_missing_fields/) | Missing or bad fields: rejected or partial, no crash | PASS |
+| [A4-T04](TEST/assignment-04/A4-T04_filter_severity/) | Filter by minimum severity | PASS |
+| [A4-T05](TEST/assignment-04/A4-T05_filter_sid/) | Suppressed SID is not stored | PASS |
+| [A4-T06](TEST/assignment-04/A4-T06_different_events/) | Different events make different alerts | PASS |
+| [A4-T07](TEST/assignment-04/A4-T07_aggregate_in_window/) | Repeated events in the window: `count`, `first_seen`, `last_seen` | PASS |
+| [A4-T08](TEST/assignment-04/A4-T08_outside_window/) | Event outside the window starts a new alert | PASS |
+| [A4-T09](TEST/assignment-04/A4-T09_repository/) | Save and load keep every field | PASS |
+| [A4-T10](TEST/assignment-04/A4-T10_query/) | Query by time and by severity, SID, IP | PASS |
+| [A4-T11](TEST/assignment-04/A4-T11_severity_statistics/) | Total alerts, total events, severity distribution | PASS |
+| [A4-T12](TEST/assignment-04/A4-T12_top_sid_ip/) | Top-N SID, source IP, destination IP | PASS |
+| [A4-T13](TEST/assignment-04/A4-T13_protocol_time_statistics/) | Protocol and time statistics | PASS |
+| [A4-T14](TEST/assignment-04/A4-T14_report_output/) | Text and JSON report match the repository (pcap to report) | PASS |
+
+The cases of Assignment 04 run the real commands on files in `input/`. The pytest file `tests/test_alert_cases.py` runs the same inputs again, one test for each case. Run it with `pytest tests/test_alert_cases.py`. The unit tests of the modules are in `tests/test_alert_*.py`, `tests/test_report_*.py`, `tests/test_alert_cli_*.py`, and `tests/test_report_cli.py`. Case A4-T01 and case A4-T14 start from a pcap file and a rule file. The other cases start from a Detection Events file, as the description allows, because the alert stage must work with no Core Engine.
 
 To check the evidence, run the command in each case README and compare the new output with the committed `output.jsonl`. For a case that checks flows, compare `flows.jsonl` too. Only the `source` field can differ. Do not compare `console.txt`, because its elapsed time changes on every run. The script `tests/check_evidence_compat.py` reruns every input of `assignment-01/` and `assignment-02/` and compares the base fields of the committed outputs. For an Assignment 03 case, run the command in its `console.txt` and compare the four files of `output/` with the committed ones. A run from the repository root gives the same four files, byte for byte.
 
@@ -958,6 +1062,16 @@ To check the evidence, run the command in each case README and compare the new o
 - **Rule syntax.** The engine does not support variables, negation, lists, multi-line rules, or the Snort 3 syntax. Each of them gives `unsupported`.
 - **Counters.** `rule matches` counts the matches that the engine found. A match that cannot be written also counts there, and in `engine errors`.
 - **Output files.** Every run with `--rules-config` overwrites the rule match file and the rules report.
+
+### Alert and Report
+
+- **Append only.** A run appends its alerts to the alert file, and no run updates a group that an earlier run wrote. Two runs on the same events store the alerts twice. Delete the file, or use `--alerts-output`, to start clean.
+- **Aggregation happens inside one run.** The window is not carried across runs, so a group never spans two runs.
+- **The alert stage reads a finished file.** In a capture run, it starts after the engine has closed `matches.jsonl`. It is not a live stream.
+- **Storage.** Only JSON Lines is supported, and a query reads the whole file. This is fine for a course demo, not for millions of alerts.
+- **Time.** The report prints UTC only. The alert time is the packet time (`timestamp`), not the time of the run.
+- **Rejected events are counted, not saved.** The summary shows the reasons, but the program stores no rejected event.
+- **Ranking.** Every top list is ranked by events (the sum of `count`), then by key, not by the number of alerts.
 
 ## 10. AI usage disclosure
 
@@ -1018,3 +1132,25 @@ Typical contributions:
 | Review finding | An output option could name one of the rule files, and the run then emptied that file. The run now stops with exit code 1 before it opens a writer. |
 | Review finding | The demo rule 100001 searches for an encoded `%2e%2e`, but its message did not say that the text is encoded. The message now says "Encoded directory traversal in HTTP request". |
 | Review finding | `tests/check_evidence_compat.py` read every folder in `TEST/`, so the new Assignment 03 folders would break it. Its glob now covers only Assignments 01 and 02. |
+
+### Assignment 04
+
+Tool: Claude (Anthropic), through Claude Code sessions. Purpose: the sessions wrote the code, the tests, and the evidence of Assignment 04 under the direction of the owner. The owner set the scope, reviewed the work, and accepts it.
+
+| Part | AI-assisted code or text |
+|---|---|
+| `ids/alert/` (config, manager, filter, aggregator, processor, repository, output) | Written by Claude in separate sessions. One session wrote the alert core, one the repository and output, and one the report. |
+| `ids/report/` (stats, render) | Written by Claude. |
+| `ids/alert_cli.py`, changes in `ids/cli.py`, `ids/config.py`, `main.py` | Written by Claude: the alert stage of a capture run, the `alert` command, and the `report` command. |
+| `tests/test_alert_*.py`, `tests/test_report_*.py`, `tests/test_alert_cli_*.py`, `tests/test_report_cli.py`, `tests/test_alert_cases.py` | Written by Claude. |
+| `TEST/assignment-04/` | The inputs and the commands were chosen by Claude. The outputs come from the real commands. A script that Claude wrote made the folders. The script is not in the repository. |
+| `tests/fixtures/rules/a4_report/` and `_alert_report_packets` in `tests/fixtures/build_pcaps.py` | Written by Claude. |
+| This README, section "Alert and report" and the Assignment 04 parts | Written by Claude. |
+
+Typical contributions:
+
+| Kind | Contribution |
+|---|---|
+| Decision | The alert stage reads `matches.jsonl` after the engine has closed it, so the Core Engine stays unchanged. |
+| Decision | The `alert` command reads a file, so a test can feed bad events with no packets. |
+| Decision | The `report` command never reads a packet or a rule. It reads only the alert file. |
