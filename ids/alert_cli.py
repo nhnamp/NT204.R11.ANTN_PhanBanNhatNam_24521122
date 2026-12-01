@@ -15,7 +15,9 @@ from pathlib import Path
 from ids.alert.config import AlertConfig, AlertConfigError, load_alert_config
 from ids.alert.output import write_alerts
 from ids.alert.processor import AlertProcessor
-from ids.alert.repository import AlertRepositoryError, JsonlAlertRepository
+from ids.alert.repository import AlertRepositoryError, JsonlAlertRepository, parse_time
+from ids.report.render import render_text
+from ids.report.stats import BUCKET_SECONDS, build_report
 
 
 def read_detections(path: str) -> Iterator:
@@ -76,3 +78,60 @@ def alert_main(argv: list[str]) -> int:
     parser.add_argument("--show-alerts", action="store_true", help="print one short line for each alert")
     args = parser.parse_args(argv)
     return run_alert_stage(args.alert_config, args.detections, args.alerts_output, args.show_alerts)
+
+
+def report_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="main.py report", description="Build a report from the stored alerts of a time range."
+    )
+    parser.add_argument("--alert-config", metavar="FILE", required=True, help="the alert config FILE")
+    parser.add_argument("--alerts-output", metavar="FILE", default=None, help="read alerts from FILE, not storage.path")
+    parser.add_argument("--from", dest="start", metavar="TIME", default=None, help="start time (ISO-8601 or epoch)")
+    parser.add_argument("--to", dest="end", metavar="TIME", default=None, help="end time (ISO-8601 or epoch)")
+    parser.add_argument("--top-n", metavar="N", type=_positive_int, default=None, help="rows of the top tables")
+    parser.add_argument("--bucket", choices=tuple(BUCKET_SECONDS), default="hour", help="timeline bucket")
+    parser.add_argument("--text-output", metavar="FILE", default=None, help="write the text report to FILE")
+    parser.add_argument("--json-output", metavar="FILE", default=None, help="write the JSON report to FILE")
+    args = parser.parse_args(argv)
+    try:
+        start, end = _time_arg(args.start, "--from"), _time_arg(args.end, "--to")
+    except ValueError as exc:
+        parser.error(str(exc))
+    try:
+        config = load_alert_config(args.alert_config)
+        path = args.alerts_output or config.storage_path
+        alerts = JsonlAlertRepository(path).query(start, end)
+        report = build_report(alerts, start, end, args.top_n or config.top_n, args.bucket)
+        text = render_text(report)
+        if args.text_output is None:
+            sys.stdout.write(text)
+        else:
+            _write(args.text_output, text)
+        if args.json_output is not None:
+            _write(args.json_output, json.dumps(report, indent=2, ensure_ascii=False) + "\n")
+    except (AlertConfigError, AlertRepositoryError, OSError, ValueError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+def _write(path: str, text: str) -> None:
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    Path(path).write_text(text, encoding="utf-8")
+
+
+def _time_arg(value: str | None, name: str) -> float | None:
+    try:
+        return parse_time(value)
+    except AlertRepositoryError as exc:
+        raise ValueError(f"{name}: {exc}") from None
+
+
+def _positive_int(text: str) -> int:
+    try:
+        value = int(text)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("must be an integer") from exc
+    if value < 1:
+        raise argparse.ArgumentTypeError("must be at least 1")
+    return value
