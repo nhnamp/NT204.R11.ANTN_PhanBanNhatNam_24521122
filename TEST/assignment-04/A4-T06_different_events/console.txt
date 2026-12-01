@@ -1,0 +1,12 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T06_different_events/input/alerting.toml --detections TEST/assignment-04/A4-T06_different_events/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T06_different_events/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:00] HIGH sid=601 "Rule 601" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:01] HIGH sid=602 "Rule 602" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:02] HIGH sid=601 "Rule 601" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.30:80 count=1
+[2025-09-21 08:00:03] HIGH sid=601 "Rule 601" TCP/HTTP 10.0.0.6:40000 -> 192.168.1.20:80 count=1
+alert events read: 4
+alerts stored: 4 (TEST/assignment-04/A4-T06_different_events/output/alerts.jsonl)
+events aggregated: 0
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 0
+exit code: 0

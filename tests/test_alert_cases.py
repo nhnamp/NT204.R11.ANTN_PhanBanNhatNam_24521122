@@ -89,3 +89,12 @@ def test_tc05_filter_by_sid(tmp_path, capsys):
     assert alert_stage(case) == 0
     assert [a["sid"] for a in load(case / "output" / "alerts.jsonl")] == [502]
     assert "events suppressed: 3" in capsys.readouterr().err
+
+
+def test_tc06_different_events_make_different_alerts(tmp_path):
+    case = start("A4-T06_different_events", tmp_path)
+    assert alert_stage(case) == 0
+    alerts = load(case / "output" / "alerts.jsonl")
+    assert len(alerts) == 4
+    assert {a["count"] for a in alerts} == {1}
+    assert len({a["alert_id"] for a in alerts}) == 4
