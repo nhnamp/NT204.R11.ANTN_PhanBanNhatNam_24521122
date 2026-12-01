@@ -1,0 +1,22 @@
+# Alert settings of this case. Paths are relative to this file.
+[severity]
+1 = "CRITICAL"
+2 = "HIGH"
+3 = "MEDIUM"
+4 = "LOW"
+default = "MEDIUM"
+
+[filter]
+min_severity = "LOW"
+suppress_sids = [501, 503]
+
+[aggregation]
+enabled = true
+window_seconds = 60
+
+[storage]
+type = "jsonl"
+path = "../output/alerts.jsonl"
+
+[report]
+top_n = 10

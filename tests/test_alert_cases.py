@@ -82,3 +82,10 @@ def test_tc04_filter_by_severity(tmp_path, capsys):
     assert alert_stage(case) == 0
     assert [a["severity"] for a in load(case / "output" / "alerts.jsonl")] == ["CRITICAL", "HIGH"]
     assert "events suppressed: 2" in capsys.readouterr().err
+
+
+def test_tc05_filter_by_sid(tmp_path, capsys):
+    case = start("A4-T05_filter_sid", tmp_path)
+    assert alert_stage(case) == 0
+    assert [a["sid"] for a in load(case / "output" / "alerts.jsonl")] == [502]
+    assert "events suppressed: 3" in capsys.readouterr().err
