@@ -1,0 +1,55 @@
+IDS SECURITY REPORT
+Period: beginning -> end (UTC)
+Total alerts: 7 | Total events: 7 | Critical: 0 | High: 7 | Medium: 0 | Low: 0
+Top SID: 1301 (1) | Top source: 10.0.0.5 (7)
+Generated at: 2026-12-01T13:45:58.962331+00:00
+Ranking: by events (sum of alert count), then by key.
+
+Top 10 rules (SID)
+------------------
+SID   Alerts  Events  Classtype      Message
+1301  1       1       misc-activity  Rule 1301
+1302  1       1       misc-activity  Rule 1302
+1303  1       1       misc-activity  Rule 1303
+1304  1       1       misc-activity  Rule 1304
+1305  1       1       misc-activity  Rule 1305
+1306  1       1       misc-activity  Rule 1306
+1307  1       1       misc-activity  Rule 1307
+
+Classtype
+---------
+Classtype      Alerts  Events
+misc-activity  7       7
+
+Top 10 source IPs
+-----------------
+IP        Alerts  Events
+10.0.0.5  7       7
+
+Top 10 destination IPs
+----------------------
+IP            Alerts  Events
+192.168.1.20  7       7
+
+Transport protocol
+------------------
+Protocol  Alerts  Events
+TCP       3       3
+UDP       3       3
+ICMP      1       1
+
+Application protocol
+--------------------
+Protocol  Alerts  Events
+DNS       3       3
+HTTP      3       3
+unknown   1       1
+
+Timeline (per minute, UTC)
+--------------------------
+Bucket                     Alerts  Events
+2025-09-21T08:00:00+00:00  2       2
+2025-09-21T08:02:00+00:00  1       1
+2025-09-21T08:30:00+00:00  1       1
+2025-09-21T09:01:00+00:00  2       2
+2025-09-21T10:01:00+00:00  1       1

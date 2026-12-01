@@ -1,0 +1,204 @@
+{
+  "period": {
+    "from": null,
+    "to": null
+  },
+  "generated_at": "2026-12-01T13:45:58.962331+00:00",
+  "top_n": 10,
+  "summary": {
+    "total_alerts": 7,
+    "total_events": 7,
+    "severity": {
+      "CRITICAL": 0,
+      "HIGH": 7,
+      "MEDIUM": 0,
+      "LOW": 0
+    },
+    "skipped_records": 0
+  },
+  "by_sid": [
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1301",
+      "classtype": "misc-activity",
+      "sid": 1301
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1302",
+      "classtype": "misc-activity",
+      "sid": 1302
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1303",
+      "classtype": "misc-activity",
+      "sid": 1303
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1304",
+      "classtype": "misc-activity",
+      "sid": 1304
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1305",
+      "classtype": "misc-activity",
+      "sid": 1305
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1306",
+      "classtype": "misc-activity",
+      "sid": 1306
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1307",
+      "classtype": "misc-activity",
+      "sid": 1307
+    }
+  ],
+  "top_sids": [
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1301",
+      "classtype": "misc-activity",
+      "sid": 1301
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1302",
+      "classtype": "misc-activity",
+      "sid": 1302
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1303",
+      "classtype": "misc-activity",
+      "sid": 1303
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1304",
+      "classtype": "misc-activity",
+      "sid": 1304
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1305",
+      "classtype": "misc-activity",
+      "sid": 1305
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1306",
+      "classtype": "misc-activity",
+      "sid": 1306
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "msg": "Rule 1307",
+      "classtype": "misc-activity",
+      "sid": 1307
+    }
+  ],
+  "by_classtype": [
+    {
+      "alerts": 7,
+      "events": 7,
+      "value": "misc-activity"
+    }
+  ],
+  "top_src_ips": [
+    {
+      "alerts": 7,
+      "events": 7,
+      "value": "10.0.0.5"
+    }
+  ],
+  "top_dst_ips": [
+    {
+      "alerts": 7,
+      "events": 7,
+      "value": "192.168.1.20"
+    }
+  ],
+  "by_protocol": [
+    {
+      "alerts": 3,
+      "events": 3,
+      "value": "TCP"
+    },
+    {
+      "alerts": 3,
+      "events": 3,
+      "value": "UDP"
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "value": "ICMP"
+    }
+  ],
+  "by_application_protocol": [
+    {
+      "alerts": 3,
+      "events": 3,
+      "value": "DNS"
+    },
+    {
+      "alerts": 3,
+      "events": 3,
+      "value": "HTTP"
+    },
+    {
+      "alerts": 1,
+      "events": 1,
+      "value": "unknown"
+    }
+  ],
+  "time_bucket": "minute",
+  "timeline": [
+    {
+      "bucket": "2025-09-21T08:00:00+00:00",
+      "alerts": 2,
+      "events": 2
+    },
+    {
+      "bucket": "2025-09-21T08:02:00+00:00",
+      "alerts": 1,
+      "events": 1
+    },
+    {
+      "bucket": "2025-09-21T08:30:00+00:00",
+      "alerts": 1,
+      "events": 1
+    },
+    {
+      "bucket": "2025-09-21T09:01:00+00:00",
+      "alerts": 2,
+      "events": 2
+    },
+    {
+      "bucket": "2025-09-21T10:01:00+00:00",
+      "alerts": 1,
+      "events": 1
+    }
+  ]
+}

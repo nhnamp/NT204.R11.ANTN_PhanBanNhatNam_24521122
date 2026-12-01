@@ -158,3 +158,14 @@ def test_tc12_top_sid_and_ip(tmp_path):
     assert [(x["sid"], x["events"]) for x in data["top_sids"]] == [(1201, 5), (1202, 3)]
     assert [(x["value"], x["events"]) for x in data["top_src_ips"]] == [("10.0.0.5", 6), ("10.0.0.6", 3)]
     assert [(x["value"], x["events"]) for x in data["top_dst_ips"]] == [("192.168.1.20", 8), ("192.168.1.30", 2)]
+
+
+def test_tc13_protocol_and_time_statistics(tmp_path):
+    case = start("A4-T13_protocol_time_statistics", tmp_path)
+    assert alert_stage(case) == 0 and report_stage(case) == 0
+    data = report(case)
+    assert {x["value"]: x["alerts"] for x in data["by_protocol"]} == {"TCP": 3, "UDP": 3, "ICMP": 1}
+    assert {x["value"]: x["alerts"] for x in data["by_application_protocol"]} == {"HTTP": 3, "DNS": 3, "unknown": 1}
+    assert [x["alerts"] for x in data["timeline"]] == [4, 2, 1]
+    assert report_stage(case, "--bucket", "minute") == 0
+    assert [x["alerts"] for x in report(case)["timeline"]] == [2, 1, 1, 2, 1]
