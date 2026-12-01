@@ -75,3 +75,10 @@ def test_tc03_missing_fields_do_not_crash(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "events rejected: 7" in err
     assert "missing or invalid field: sid" in err
+
+
+def test_tc04_filter_by_severity(tmp_path, capsys):
+    case = start("A4-T04_filter_severity", tmp_path)
+    assert alert_stage(case) == 0
+    assert [a["severity"] for a in load(case / "output" / "alerts.jsonl")] == ["CRITICAL", "HIGH"]
+    assert "events suppressed: 2" in capsys.readouterr().err

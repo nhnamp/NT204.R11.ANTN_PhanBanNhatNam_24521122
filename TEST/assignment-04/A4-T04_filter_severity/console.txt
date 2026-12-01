@@ -1,0 +1,12 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T04_filter_severity/input/alerting.toml --detections TEST/assignment-04/A4-T04_filter_severity/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T04_filter_severity/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:01] CRITICAL sid=401 "Rule 401" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 08:00:02] HIGH sid=402 "Rule 402" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+alert events read: 4
+alerts stored: 2 (TEST/assignment-04/A4-T04_filter_severity/output/alerts.jsonl)
+events aggregated: 0
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 2
+  suppressed (1): severity MEDIUM is below HIGH
+  suppressed (1): severity LOW is below HIGH
+exit code: 0
