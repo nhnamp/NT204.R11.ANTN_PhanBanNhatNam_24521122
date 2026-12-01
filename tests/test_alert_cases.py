@@ -149,3 +149,12 @@ def test_tc11_severity_statistics(tmp_path):
     summary = report(case)["summary"]
     assert (summary["total_alerts"], summary["total_events"]) == (9, 10)
     assert summary["severity"] == {"CRITICAL": 2, "HIGH": 2, "MEDIUM": 3, "LOW": 2}
+
+
+def test_tc12_top_sid_and_ip(tmp_path):
+    case = start("A4-T12_top_sid_ip", tmp_path)
+    assert alert_stage(case) == 0 and report_stage(case) == 0
+    data = report(case)
+    assert [(x["sid"], x["events"]) for x in data["top_sids"]] == [(1201, 5), (1202, 3)]
+    assert [(x["value"], x["events"]) for x in data["top_src_ips"]] == [("10.0.0.5", 6), ("10.0.0.6", 3)]
+    assert [(x["value"], x["events"]) for x in data["top_dst_ips"]] == [("192.168.1.20", 8), ("192.168.1.30", 2)]

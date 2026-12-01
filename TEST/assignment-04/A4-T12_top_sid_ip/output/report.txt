@@ -1,0 +1,44 @@
+IDS SECURITY REPORT
+Period: beginning -> end (UTC)
+Total alerts: 10 | Total events: 10 | Critical: 0 | High: 10 | Medium: 0 | Low: 0
+Top SID: 1201 (5) | Top source: 10.0.0.5 (6)
+Generated at: 2026-12-01T13:45:43.409860+00:00
+Ranking: by events (sum of alert count), then by key.
+
+Top 2 rules (SID)
+-----------------
+SID   Alerts  Events  Classtype      Message
+1201  5       5       misc-activity  Rule 1201
+1202  3       3       misc-activity  Rule 1202
+
+Classtype
+---------
+Classtype      Alerts  Events
+misc-activity  10      10
+
+Top 2 source IPs
+----------------
+IP        Alerts  Events
+10.0.0.5  6       6
+10.0.0.6  3       3
+
+Top 2 destination IPs
+---------------------
+IP            Alerts  Events
+192.168.1.20  8       8
+192.168.1.30  2       2
+
+Transport protocol
+------------------
+Protocol  Alerts  Events
+TCP       10      10
+
+Application protocol
+--------------------
+Protocol  Alerts  Events
+HTTP      10      10
+
+Timeline (per hour, UTC)
+------------------------
+Bucket                     Alerts  Events
+2025-09-21T08:00:00+00:00  10      10
