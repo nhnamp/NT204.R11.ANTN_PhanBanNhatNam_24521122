@@ -11,6 +11,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, NamedTuple, get_args
 
+from ids.alert_cli import run_alert_stage
 from ids.capture.base import PacketSource
 from ids.capture.events import EventFileSource
 from ids.capture.live import LiveSource
@@ -117,6 +118,23 @@ def build_parser() -> argparse.ArgumentParser:
         default=Config.rules_report,
         help="write one line per rule line to FILE (default: %(default)s)",
     )
+    parser.add_argument(
+        "--alert-config",
+        metavar="FILE",
+        default=None,
+        help="read the alert config FILE and turn on the alert module (needs --rules-config)",
+    )
+    parser.add_argument(
+        "--alerts-output",
+        metavar="FILE",
+        default=None,
+        help="store alerts in FILE, not in storage.path of the alert config",
+    )
+    parser.add_argument(
+        "--show-alerts",
+        action="store_true",
+        help="print one short line for each alert to the console",
+    )
     return parser
 
 
@@ -130,6 +148,12 @@ def parse_args(argv: list[str] | None = None) -> Config:
     if args.rules_config is not None:
         outputs += [("--matches-output", args.matches_output), ("--rules-report", args.rules_report)]
         inputs.append(args.rules_config)
+    if args.alert_config is not None:
+        if args.rules_config is None:
+            parser.error("--alert-config needs --rules-config")
+        inputs.append(args.alert_config)
+    if args.alerts_output is not None:
+        outputs.append(("--alerts-output", args.alerts_output))
     for (first_name, first), (second_name, second) in itertools.combinations(outputs, 2):
         if _same_file(first, second):
             parser.error(f"{first_name} and {second_name} name the same file")
@@ -153,6 +177,9 @@ def parse_args(argv: list[str] | None = None) -> Config:
         rules_config=args.rules_config,
         matches_output=args.matches_output,
         rules_report=args.rules_report,
+        alert_config=args.alert_config,
+        alerts_output=args.alerts_output,
+        show_alerts=args.show_alerts,
     )
 
 
@@ -239,6 +266,9 @@ def run(config: Config) -> int:
         sep="\n",
         file=sys.stderr,
     )
+    if config.alert_config is not None:
+        # The alert stage reads the matches file that the engine has just closed.
+        return run_alert_stage(config.alert_config, config.matches_output, config.alerts_output, config.show_alerts)
     return 0
 
 

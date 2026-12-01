@@ -23,3 +23,6 @@ class Config:
     rules_config: str | None = None
     matches_output: str = "matches.jsonl"
     rules_report: str = "rules_report.jsonl"
+    alert_config: str | None = None
+    alerts_output: str | None = None
+    show_alerts: bool = False
