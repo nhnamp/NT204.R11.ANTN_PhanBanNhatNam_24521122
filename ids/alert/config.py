@@ -40,6 +40,17 @@ class AlertConfig:
     storage_path: Path
     top_n: int
 
+    def severity_for(self, priority) -> str:
+        """Return the severity for a rule priority. Unknown or missing priority gives the default."""
+        if _is_int(priority) and priority in self.severity_map:
+            return self.severity_map[priority]
+        return self.default_severity
+
+
+def severity_rank(severity: str) -> int:
+    """Return 0 for the highest severity. A bigger number means a lower severity."""
+    return SEVERITIES.index(severity)
+
 
 def _is_int(value) -> bool:
     return isinstance(value, int) and not isinstance(value, bool)

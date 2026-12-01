@@ -87,3 +87,18 @@ def test_bad_value_names_the_key(tmp_path, text, key):
 def test_missing_file(tmp_path):
     with pytest.raises(AlertConfigError, match="cannot read"):
         load_alert_config(tmp_path / "none.toml")
+
+
+@pytest.mark.parametrize(
+    "priority, expected",
+    [(1, "CRITICAL"), (3, "MEDIUM"), (2, "LOW"), (None, "LOW"), (99, "LOW"), ("1", "LOW"), (True, "LOW"), (1.0, "LOW")],
+)
+def test_priority_to_severity(tmp_path, priority, expected):
+    config = load_alert_config(write(tmp_path, FULL))
+    assert config.severity_for(priority) == expected
+
+
+def test_severity_order():
+    from ids.alert.config import severity_rank
+
+    assert severity_rank("CRITICAL") < severity_rank("HIGH") < severity_rank("MEDIUM") < severity_rank("LOW")
