@@ -107,3 +107,11 @@ def test_tc07_repeated_events_are_aggregated(tmp_path):
     start_time = first["first_seen_ts"]
     assert (first["sid"], first["count"], first["last_seen_ts"] - start_time) == (701, 4, 40)
     assert (second["sid"], second["count"]) == (702, 1)
+
+
+def test_tc08_event_outside_the_window_starts_a_new_group(tmp_path):
+    case = start("A4-T08_outside_window", tmp_path)
+    assert alert_stage(case) == 0
+    first, second = load(case / "output" / "alerts.jsonl")
+    assert (first["count"], first["last_seen_ts"] - first["first_seen_ts"]) == (2, 30)
+    assert (second["count"], second["first_seen_ts"] - first["first_seen_ts"], second["last_seen_ts"] - second["first_seen_ts"]) == (2, 61, 39)
