@@ -1,0 +1,36 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T10_query/input/alerting.toml --detections TEST/assignment-04/A4-T10_query/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T10_query/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:00] CRITICAL sid=901 "Rule 901" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=2
+[2025-09-21 08:05:00] HIGH sid=902 "Rule 902" UDP/DNS 10.0.0.6:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 09:01:40] MEDIUM sid=903 "Rule 903" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.21:80 count=1
+[2025-09-21 09:03:20] LOW sid=904 "Rule 904" UDP/DNS 10.0.0.7:40000 -> 192.168.1.20:80 count=1
+alert events read: 5
+alerts stored: 4 (TEST/assignment-04/A4-T10_query/output/alerts.jsonl)
+events aggregated: 1
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 0
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.output import format_alert_line; from ids.alert.repository import JsonlAlertRepository as R; [print(format_alert_line(a)) for a in R(sys.argv[1]).query(**json.loads(sys.argv[2]))]" TEST/assignment-04/A4-T10_query/output/alerts.jsonl '{"start": "2025-09-21T08:00:00", "end": "2025-09-21T08:30:00"}' > TEST/assignment-04/A4-T10_query/output/q1_time_range.txt; echo "== q1_time_range $(cat TEST/assignment-04/A4-T10_query/output/q1_time_range.txt | wc -l | tr -d ' ') alert(s)"
+== q1_time_range 2 alert(s)
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.output import format_alert_line; from ids.alert.repository import JsonlAlertRepository as R; [print(format_alert_line(a)) for a in R(sys.argv[1]).query(**json.loads(sys.argv[2]))]" TEST/assignment-04/A4-T10_query/output/alerts.jsonl '{"start": "2025-09-21T08:00:00", "end": "2025-09-21T08:30:00", "severity": "HIGH"}' > TEST/assignment-04/A4-T10_query/output/q2_time_and_severity.txt; echo "== q2_time_and_severity $(cat TEST/assignment-04/A4-T10_query/output/q2_time_and_severity.txt | wc -l | tr -d ' ') alert(s)"
+== q2_time_and_severity 1 alert(s)
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.output import format_alert_line; from ids.alert.repository import JsonlAlertRepository as R; [print(format_alert_line(a)) for a in R(sys.argv[1]).query(**json.loads(sys.argv[2]))]" TEST/assignment-04/A4-T10_query/output/alerts.jsonl '{"sid": 903}' > TEST/assignment-04/A4-T10_query/output/q3_sid.txt; echo "== q3_sid $(cat TEST/assignment-04/A4-T10_query/output/q3_sid.txt | wc -l | tr -d ' ') alert(s)"
+== q3_sid 1 alert(s)
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.output import format_alert_line; from ids.alert.repository import JsonlAlertRepository as R; [print(format_alert_line(a)) for a in R(sys.argv[1]).query(**json.loads(sys.argv[2]))]" TEST/assignment-04/A4-T10_query/output/alerts.jsonl '{"src_ip": "10.0.0.5"}' > TEST/assignment-04/A4-T10_query/output/q4_src_ip.txt; echo "== q4_src_ip $(cat TEST/assignment-04/A4-T10_query/output/q4_src_ip.txt | wc -l | tr -d ' ') alert(s)"
+== q4_src_ip 2 alert(s)
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.output import format_alert_line; from ids.alert.repository import JsonlAlertRepository as R; [print(format_alert_line(a)) for a in R(sys.argv[1]).query(**json.loads(sys.argv[2]))]" TEST/assignment-04/A4-T10_query/output/alerts.jsonl '{"dst_ip": "192.168.1.21"}' > TEST/assignment-04/A4-T10_query/output/q5_dst_ip.txt; echo "== q5_dst_ip $(cat TEST/assignment-04/A4-T10_query/output/q5_dst_ip.txt | wc -l | tr -d ' ') alert(s)"
+== q5_dst_ip 1 alert(s)
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.output import format_alert_line; from ids.alert.repository import JsonlAlertRepository as R; [print(format_alert_line(a)) for a in R(sys.argv[1]).query(**json.loads(sys.argv[2]))]" TEST/assignment-04/A4-T10_query/output/alerts.jsonl '{"sid": 999}' > TEST/assignment-04/A4-T10_query/output/q6_no_match.txt; echo "== q6_no_match $(cat TEST/assignment-04/A4-T10_query/output/q6_no_match.txt | wc -l | tr -d ' ') alert(s)"
+== q6_no_match 0 alert(s)
+exit code: 0

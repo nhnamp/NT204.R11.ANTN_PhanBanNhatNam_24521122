@@ -126,3 +126,18 @@ def test_tc09_repository_keeps_the_fields(tmp_path):
     loaded = JsonlAlertRepository(case / "output" / "alerts.jsonl").load()
     assert loaded == stored and len(loaded) == 4
     assert all(set(ALERT_KEYS) <= set(alert) for alert in loaded)
+
+
+def test_tc10_query_by_time_and_other_criteria(tmp_path):
+    from ids.alert.repository import JsonlAlertRepository
+
+    case = start("A4-T10_query", tmp_path)
+    assert alert_stage(case) == 0
+    repo = JsonlAlertRepository(case / "output" / "alerts.jsonl")
+    window = {"start": "2025-09-21T08:00:00", "end": "2025-09-21T08:30:00"}
+    assert [a["sid"] for a in repo.query(**window)] == [901, 902]
+    assert [a["sid"] for a in repo.query(**window, severity="HIGH")] == [902]
+    assert [a["sid"] for a in repo.query(sid=903)] == [903]
+    assert [a["sid"] for a in repo.query(src_ip="10.0.0.5")] == [901, 903]
+    assert [a["sid"] for a in repo.query(dst_ip="192.168.1.21")] == [903]
+    assert repo.query(sid=999) == []
