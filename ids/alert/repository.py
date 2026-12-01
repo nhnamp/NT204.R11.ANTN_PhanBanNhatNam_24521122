@@ -6,6 +6,7 @@ a group that an earlier run wrote.
 
 import json
 from collections.abc import Iterable
+from datetime import datetime, timezone
 from pathlib import Path
 
 # Every stored alert must have all of these keys. The value is null when unknown.
@@ -58,6 +59,55 @@ class JsonlAlertRepository:
                     alerts.append(alert)
         return alerts
 
+    def query(
+        self,
+        start: float | str | None = None,
+        end: float | str | None = None,
+        severity: str | list[str] | None = None,
+        sid: int | None = None,
+        src_ip: str | None = None,
+        dst_ip: str | None = None,
+        protocol: str | None = None,
+    ) -> list[dict]:
+        """Return the alerts that match all given criteria, oldest first.
+
+        An alert matches the time range when its interval
+        [first_seen_ts, last_seen_ts] overlaps [start, end]. Both limits are
+        inclusive. An alert that starts before start but is still active
+        after start matches too.
+        start and end are epoch seconds or ISO-8601 strings (naive means UTC).
+        severity is one name or a list of names. Severity and protocol ignore case.
+        """
+        start_ts = parse_time(start)
+        end_ts = parse_time(end)
+        if isinstance(severity, str):
+            severity = [severity]
+        severities = {name.upper() for name in severity} if severity is not None else None
+        protocol = protocol.upper() if protocol is not None else None
+
+        matches = []
+        for alert in self.load():
+            first, last = _timestamp(alert, "first_seen_ts"), _timestamp(alert, "last_seen_ts")
+            if (start_ts is not None or end_ts is not None) and (first is None or last is None):
+                continue  # The alert has no usable time, so it cannot match a time range.
+            if start_ts is not None and last < start_ts:
+                continue
+            if end_ts is not None and first > end_ts:
+                continue
+            if severities is not None and str(alert["severity"]).upper() not in severities:
+                continue
+            if sid is not None and alert["sid"] != sid:
+                continue
+            if src_ip is not None and alert["src_ip"] != src_ip:
+                continue
+            if dst_ip is not None and alert["dst_ip"] != dst_ip:
+                continue
+            if protocol is not None and str(alert["protocol"]).upper() != protocol:
+                continue
+            matches.append(alert)
+        matches.sort(key=lambda a: _timestamp(a, "first_seen_ts") or 0.0)
+        return matches
+
     @staticmethod
     def _encode(alert: dict) -> str:
         if not isinstance(alert, dict):
@@ -80,3 +130,32 @@ class JsonlAlertRepository:
         if not isinstance(alert, dict) or any(key not in alert for key in ALERT_KEYS):
             return None
         return alert
+
+
+def parse_time(value: float | str | None) -> float | None:
+    """Convert an epoch number or an ISO-8601 string to epoch seconds."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        raise AlertRepositoryError(f"invalid time: {value!r}")
+    if isinstance(value, (int, float)):
+        if value != value or value in (float("inf"), float("-inf")):
+            raise AlertRepositoryError(f"invalid time: {value!r}")
+        return float(value)
+    if isinstance(value, str):
+        try:
+            moment = datetime.fromisoformat(value.strip())
+        except ValueError:
+            raise AlertRepositoryError(f"invalid time: {value!r}") from None
+        if moment.tzinfo is None:
+            moment = moment.replace(tzinfo=timezone.utc)
+        return moment.timestamp()
+    raise AlertRepositoryError(f"invalid time: {value!r}")
+
+
+def _timestamp(alert: dict, key: str) -> float | None:
+    """Return a number field of the alert, or None when it is not a number."""
+    value = alert.get(key)
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return None
+    return float(value)
