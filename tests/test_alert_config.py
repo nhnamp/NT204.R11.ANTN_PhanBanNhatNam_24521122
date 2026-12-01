@@ -65,6 +65,7 @@ def test_example_config_loads():
         ('[filter]\nsuppress_sids = ["a"]', "filter.suppress_sids"),
         ('[filter]\nsuppress_sids = [true]', "filter.suppress_sids"),
         ('[filter]\nsrc_ips = "1.1.1.1"', "filter.src_ips"),
+        ('[filter]\ndst_ips = ["1.2.3"]', "filter.dst_ips"),
         ('[filter]\ntypo = 1', "filter.typo"),
         ('[aggregation]\nenabled = "yes"', "aggregation.enabled"),
         ('[aggregation]\nwindow_seconds = 0', "aggregation.window_seconds"),
@@ -102,3 +103,8 @@ def test_severity_order():
     from ids.alert.config import severity_rank
 
     assert severity_rank("CRITICAL") < severity_rank("HIGH") < severity_rank("MEDIUM") < severity_rank("LOW")
+
+
+def test_ip_lists_are_normalized(tmp_path):
+    config = load_alert_config(write(tmp_path, '[filter]\nsrc_ips = ["2001:DB8:0:0:0:0:0:1", "10.0.0.1"]'))
+    assert config.src_ips == {"2001:db8::1", "10.0.0.1"}

@@ -4,6 +4,7 @@ Relative paths in the file are relative to the folder of the TOML file.
 Any bad value raises `AlertConfigError` that names the key.
 """
 
+import ipaddress
 import math
 import tomllib
 from dataclasses import dataclass
@@ -68,6 +69,17 @@ def _str_list(value, key: str) -> list:
     return value
 
 
+def _ip_list(value, key: str) -> list:
+    """Return the IP addresses in their normal text form (same form as in a stored alert)."""
+    result = []
+    for item in _str_list(value, key):
+        try:
+            result.append(str(ipaddress.ip_address(item.strip())))
+        except ValueError:
+            raise AlertConfigError(f"{key}: '{item}' is not an IP address") from None
+    return result
+
+
 def _section(data: dict, name: str) -> dict:
     section = data.get(name, {})
     if not isinstance(section, dict):
@@ -110,8 +122,8 @@ def load_alert_config(path) -> AlertConfig:
     sids = filter_.get("suppress_sids", [])
     if not isinstance(sids, list) or not all(_is_int(sid) for sid in sids):
         raise AlertConfigError("filter.suppress_sids: must be a list of integers")
-    src_ips = _str_list(filter_.get("src_ips", []), "filter.src_ips")
-    dst_ips = _str_list(filter_.get("dst_ips", []), "filter.dst_ips")
+    src_ips = _ip_list(filter_.get("src_ips", []), "filter.src_ips")
+    dst_ips = _ip_list(filter_.get("dst_ips", []), "filter.dst_ips")
     protocols = _str_list(filter_.get("protocols", []), "filter.protocols")
 
     aggregation = _section(data, "aggregation")
