@@ -115,3 +115,14 @@ def test_tc08_event_outside_the_window_starts_a_new_group(tmp_path):
     first, second = load(case / "output" / "alerts.jsonl")
     assert (first["count"], first["last_seen_ts"] - first["first_seen_ts"]) == (2, 30)
     assert (second["count"], second["first_seen_ts"] - first["first_seen_ts"], second["last_seen_ts"] - second["first_seen_ts"]) == (2, 61, 39)
+
+
+def test_tc09_repository_keeps_the_fields(tmp_path):
+    from ids.alert.repository import ALERT_KEYS, JsonlAlertRepository
+
+    case = start("A4-T09_repository", tmp_path)
+    assert alert_stage(case) == 0
+    stored = load(case / "output" / "alerts.jsonl")
+    loaded = JsonlAlertRepository(case / "output" / "alerts.jsonl").load()
+    assert loaded == stored and len(loaded) == 4
+    assert all(set(ALERT_KEYS) <= set(alert) for alert in loaded)

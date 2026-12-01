@@ -1,0 +1,17 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T09_repository/input/alerting.toml --detections TEST/assignment-04/A4-T09_repository/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T09_repository/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:00] CRITICAL sid=901 "Rule 901" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=2
+[2025-09-21 08:05:00] HIGH sid=902 "Rule 902" UDP/DNS 10.0.0.6:40000 -> 192.168.1.20:80 count=1
+[2025-09-21 09:01:40] MEDIUM sid=903 "Rule 903" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.21:80 count=1
+[2025-09-21 09:03:20] LOW sid=904 "Rule 904" UDP/DNS 10.0.0.7:40000 -> 192.168.1.20:80 count=1
+alert events read: 5
+alerts stored: 4 (TEST/assignment-04/A4-T09_repository/output/alerts.jsonl)
+events aggregated: 1
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 0
+exit code: 0
+
+$ python -c "import sys, json; from ids.alert.repository import JsonlAlertRepository as R; a = R(sys.argv[1]).load(); print(len(a), 'alerts loaded'); print(json.dumps(a[0], sort_keys=True))" TEST/assignment-04/A4-T09_repository/output/alerts.jsonl > TEST/assignment-04/A4-T09_repository/output/loaded.txt; cat TEST/assignment-04/A4-T09_repository/output/loaded.txt
+4 alerts loaded
+{"alert_id": "A01cc1538f3a1", "application_protocol": "HTTP", "classtype": "misc-activity", "count": 2, "dst_ip": "192.168.1.20", "dst_port": 80, "first_seen": "2025-09-21T08:00:00.000000+00:00", "first_seen_ts": 1758441600.0, "flow_id": "F901", "last_seen": "2025-09-21T08:00:20.000000+00:00", "last_seen_ts": 1758441620.0, "msg": "Rule 901", "priority": 1, "protocol": "TCP", "rev": 1, "severity": "CRITICAL", "sid": 901, "src_ip": "10.0.0.5", "src_port": 40000}
+exit code: 0
