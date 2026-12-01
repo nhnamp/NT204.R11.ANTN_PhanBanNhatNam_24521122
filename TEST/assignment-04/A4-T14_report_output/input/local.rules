@@ -1,0 +1,4 @@
+# Assignment 4, case 14: three rules with priority 1, 2 and 3, on TCP port 80 and UDP port 53.
+alert tcp any any -> any 80 (msg:"Directory traversal detected"; content:"../"; classtype:web-application-attack; priority:1; sid:140001; rev:1;)
+alert tcp any any -> any 80 (msg:"Admin page request"; content:"/admin"; classtype:web-application-activity; priority:2; sid:140002; rev:1;)
+alert udp any any -> any 53 (msg:"DNS query for a suspicious name"; content:"evil"; classtype:bad-unknown; priority:3; sid:140003; rev:1;)

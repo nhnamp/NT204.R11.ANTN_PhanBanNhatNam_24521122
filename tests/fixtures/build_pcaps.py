@@ -1040,6 +1040,34 @@ def build_rule_cases() -> None:
         write_fixture(folder / "traffic.pcap", packets)
 
 
+def _alert_report_packets() -> tuple[list[Packet], list[float]]:
+    """Build the traffic of assignment 4, case 14: 3 clients, 2 hours, 3 rules. Return the packets and their offsets in seconds."""
+    server = ("192.168.1.20", 80)
+    dns = ("192.168.1.53", 53)
+    traversal = b"GET /files/../etc/passwd HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    admin = b"GET /admin HTTP/1.1\r\nHost: example.com\r\n\r\n"
+    lookup = b"\x12\x34\x01\x00\x00\x01\x00\x00\x00\x00\x00\x00\x04evil\x03com\x00\x00\x01\x00\x01"
+    timed = [
+        (0, _tcp_frame(("10.0.0.5", 52001), server, "PA", traversal)),
+        (10, _tcp_frame(("10.0.0.5", 52002), server, "PA", traversal)),
+        (20, _tcp_frame(("10.0.0.5", 52003), server, "PA", traversal)),
+        (30, _tcp_frame(("10.0.0.6", 52004), server, "PA", admin)),
+        (1800, _tcp_frame(("10.0.0.6", 52005), server, "PA", admin)),
+        (3700, _tcp_frame(("10.0.0.7", 52006), server, "PA", traversal)),
+        (3720, _udp_frame(("10.0.0.7", 53001), dns, lookup)),
+        (3800, _udp_frame(("10.0.0.5", 53002), dns, lookup)),
+    ]
+    return [packet for _, packet in timed], [offset for offset, _ in timed]
+
+
+def build_alert_cases() -> None:
+    """Write `traffic.pcap` of the alert report case."""
+    folder = RULES_DIR / "a4_report"
+    folder.mkdir(parents=True, exist_ok=True)
+    packets, offsets = _alert_report_packets()
+    write_fixture(folder / "traffic.pcap", packets, offsets)
+
+
 def build_all() -> None:
     everything: list[Packet] = []
     for name, build_packets in FIXTURES.items():
@@ -1049,6 +1077,7 @@ def build_all() -> None:
     build_malformed()
     build_events()
     build_rule_cases()
+    build_alert_cases()
 
 
 if __name__ == "__main__":

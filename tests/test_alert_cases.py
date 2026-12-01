@@ -169,3 +169,19 @@ def test_tc13_protocol_and_time_statistics(tmp_path):
     assert [x["alerts"] for x in data["timeline"]] == [4, 2, 1]
     assert report_stage(case, "--bucket", "minute") == 0
     assert [x["alerts"] for x in report(case)["timeline"]] == [2, 1, 1, 2, 1]
+
+
+def test_tc14_report_output_matches_the_repository(tmp_path):
+    case = start("A4-T14_report_output", tmp_path)
+    code = main([
+        "--pcap", str(case / "input" / "traffic.pcap"), "--rules-config", str(case / "input" / "rules.toml"),
+        "--output", str(case / "output" / "events.jsonl"), "--flows-output", str(case / "output" / "flows.jsonl"),
+        "--matches-output", str(case / "output" / "matches.jsonl"), "--rules-report", str(case / "output" / "rules_report.jsonl"),
+        "--alert-config", str(case / "input" / "alerting.toml"),
+    ])
+    assert code == 0 and report_stage(case) == 0
+    alerts = load(case / "output" / "alerts.jsonl")
+    summary = report(case)["summary"]
+    assert (summary["total_alerts"], summary["total_events"]) == (len(alerts), sum(a["count"] for a in alerts))
+    text = (case / "output" / "report.txt").read_text(encoding="utf-8")
+    assert "IDS SECURITY REPORT" in text and f"Total alerts: {len(alerts)}" in text

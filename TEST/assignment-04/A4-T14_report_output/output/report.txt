@@ -1,0 +1,51 @@
+IDS SECURITY REPORT
+Period: beginning -> end (UTC)
+Total alerts: 6 | Total events: 8 | Critical: 2 | High: 2 | Medium: 2 | Low: 0
+Top SID: 140001 (4) | Top source: 10.0.0.5 (4)
+Generated at: 2026-12-01T13:46:13.507936+00:00
+Ranking: by events (sum of alert count), then by key.
+
+Top 10 rules (SID)
+------------------
+SID     Alerts  Events  Classtype                 Message
+140001  2       4       web-application-attack    Directory traversal detected
+140002  2       2       web-application-activity  Admin page request
+140003  2       2       bad-unknown               DNS query for a suspicious name
+
+Classtype
+---------
+Classtype                 Alerts  Events
+web-application-attack    2       4
+bad-unknown               2       2
+web-application-activity  2       2
+
+Top 10 source IPs
+-----------------
+IP        Alerts  Events
+10.0.0.5  2       4
+10.0.0.6  2       2
+10.0.0.7  2       2
+
+Top 10 destination IPs
+----------------------
+IP            Alerts  Events
+192.168.1.20  4       6
+192.168.1.53  2       2
+
+Transport protocol
+------------------
+Protocol  Alerts  Events
+TCP       4       6
+UDP       2       2
+
+Application protocol
+--------------------
+Protocol  Alerts  Events
+HTTP      4       6
+DNS       2       2
+
+Timeline (per hour, UTC)
+------------------------
+Bucket                     Alerts  Events
+2025-09-21T08:00:00+00:00  3       5
+2025-09-21T09:00:00+00:00  3       3
