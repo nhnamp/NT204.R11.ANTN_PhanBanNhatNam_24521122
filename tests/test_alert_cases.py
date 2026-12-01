@@ -57,3 +57,10 @@ def test_tc01_valid_event_makes_an_alert(tmp_path):
         assert (alert["msg"], alert["src_ip"], alert["dst_ip"], alert["flow_id"]) == (
             match["msg"], match["src_ip"], match["dst_ip"], match["flow_id"])
         assert alert["severity"] == {1: "CRITICAL", 2: "HIGH", 3: "MEDIUM"}[match["priority"]]
+
+
+def test_tc02_priority_maps_to_severity(tmp_path):
+    case = start("A4-T02_priority_severity", tmp_path)
+    assert alert_stage(case) == 0
+    assert [a["severity"] for a in load(case / "output" / "alerts.jsonl")] == [
+        "CRITICAL", "HIGH", "MEDIUM", "LOW", "LOW", "LOW"]
