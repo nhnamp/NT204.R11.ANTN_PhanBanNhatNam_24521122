@@ -64,3 +64,14 @@ def test_tc02_priority_maps_to_severity(tmp_path):
     assert alert_stage(case) == 0
     assert [a["severity"] for a in load(case / "output" / "alerts.jsonl")] == [
         "CRITICAL", "HIGH", "MEDIUM", "LOW", "LOW", "LOW"]
+
+
+def test_tc03_missing_fields_do_not_crash(tmp_path, capsys):
+    case = start("A4-T03_missing_fields", tmp_path)
+    assert alert_stage(case) == 0
+    alerts = load(case / "output" / "alerts.jsonl")
+    assert [a["sid"] for a in alerts] == [301, 307]
+    assert alerts[1]["src_port"] is None
+    err = capsys.readouterr().err
+    assert "events rejected: 7" in err
+    assert "missing or invalid field: sid" in err
