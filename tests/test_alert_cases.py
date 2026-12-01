@@ -1,0 +1,59 @@
+"""Assignment 4 test cases TC01 to TC14. Each test runs the inputs of its folder in TEST/assignment-04 again."""
+
+import json
+import shutil
+from pathlib import Path
+
+from main import main
+
+EVIDENCE = Path(__file__).resolve().parents[1] / "TEST" / "assignment-04"
+
+
+def start(folder: str, tmp_path: Path) -> Path:
+    """Copy the input of an evidence folder to tmp_path. The config writes alerts to ../output, so the layout stays the same."""
+    shutil.copytree(EVIDENCE / folder / "input", tmp_path / "input")
+    (tmp_path / "output").mkdir()
+    return tmp_path
+
+
+def load(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def alert_stage(case: Path, *more: str) -> int:
+    return main([
+        "alert", "--alert-config", str(case / "input" / "alerting.toml"),
+        "--detections", str(case / "input" / "detections.jsonl"),
+        "--alerts-output", str(case / "output" / "alerts.jsonl"), *more,
+    ])
+
+
+def report_stage(case: Path, *more: str) -> int:
+    return main([
+        "report", "--alert-config", str(case / "input" / "alerting.toml"),
+        "--text-output", str(case / "output" / "report.txt"), "--json-output", str(case / "output" / "report.json"), *more,
+    ])
+
+
+def report(case: Path) -> dict:
+    return json.loads((case / "output" / "report.json").read_text(encoding="utf-8"))
+
+
+def test_tc01_valid_event_makes_an_alert(tmp_path):
+    case = start("A4-T01_valid_event", tmp_path)
+    code = main([
+        "--pcap", str(case / "input" / "traffic.pcap"), "--rules-config", str(case / "input" / "rules.toml"),
+        "--output", str(case / "output" / "events.jsonl"), "--flows-output", str(case / "output" / "flows.jsonl"),
+        "--matches-output", str(case / "output" / "matches.jsonl"), "--rules-report", str(case / "output" / "rules_report.jsonl"),
+        "--alert-config", str(case / "input" / "alerting.toml"),
+    ])
+    assert code == 0
+    matches = load(case / "output" / "matches.jsonl")
+    alerts = load(case / "output" / "alerts.jsonl")
+    assert sum(alert["count"] for alert in alerts) == len(matches)
+    assert len({alert["alert_id"] for alert in alerts}) == len(alerts)
+    for alert in alerts:
+        match = next(item for item in matches if item["sid"] == alert["sid"])
+        assert (alert["msg"], alert["src_ip"], alert["dst_ip"], alert["flow_id"]) == (
+            match["msg"], match["src_ip"], match["dst_ip"], match["flow_id"])
+        assert alert["severity"] == {1: "CRITICAL", 2: "HIGH", 3: "MEDIUM"}[match["priority"]]
