@@ -141,3 +141,11 @@ def test_tc10_query_by_time_and_other_criteria(tmp_path):
     assert [a["sid"] for a in repo.query(src_ip="10.0.0.5")] == [901, 903]
     assert [a["sid"] for a in repo.query(dst_ip="192.168.1.21")] == [903]
     assert repo.query(sid=999) == []
+
+
+def test_tc11_severity_statistics(tmp_path):
+    case = start("A4-T11_severity_statistics", tmp_path)
+    assert alert_stage(case) == 0 and report_stage(case) == 0
+    summary = report(case)["summary"]
+    assert (summary["total_alerts"], summary["total_events"]) == (9, 10)
+    assert summary["severity"] == {"CRITICAL": 2, "HIGH": 2, "MEDIUM": 3, "LOW": 2}
