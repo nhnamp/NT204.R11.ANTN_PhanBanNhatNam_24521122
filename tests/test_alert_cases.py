@@ -98,3 +98,12 @@ def test_tc06_different_events_make_different_alerts(tmp_path):
     assert len(alerts) == 4
     assert {a["count"] for a in alerts} == {1}
     assert len({a["alert_id"] for a in alerts}) == 4
+
+
+def test_tc07_repeated_events_are_aggregated(tmp_path):
+    case = start("A4-T07_aggregate_in_window", tmp_path)
+    assert alert_stage(case) == 0
+    first, second = load(case / "output" / "alerts.jsonl")
+    start_time = first["first_seen_ts"]
+    assert (first["sid"], first["count"], first["last_seen_ts"] - start_time) == (701, 4, 40)
+    assert (second["sid"], second["count"]) == (702, 1)

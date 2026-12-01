@@ -1,0 +1,10 @@
+$ python main.py alert --alert-config TEST/assignment-04/A4-T07_aggregate_in_window/input/alerting.toml --detections TEST/assignment-04/A4-T07_aggregate_in_window/input/detections.jsonl --alerts-output TEST/assignment-04/A4-T07_aggregate_in_window/output/alerts.jsonl --show-alerts
+[2025-09-21 08:00:00] HIGH sid=701 "Rule 701" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=4
+[2025-09-21 08:00:12] HIGH sid=702 "Rule 702" TCP/HTTP 10.0.0.5:40000 -> 192.168.1.20:80 count=1
+alert events read: 5
+alerts stored: 2 (TEST/assignment-04/A4-T07_aggregate_in_window/output/alerts.jsonl)
+events aggregated: 3
+events with a bad optional field: 0
+events rejected: 0
+events suppressed: 0
+exit code: 0
