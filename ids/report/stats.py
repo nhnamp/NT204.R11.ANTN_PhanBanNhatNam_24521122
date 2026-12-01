@@ -13,6 +13,7 @@ from datetime import datetime, timezone
 
 SEVERITIES = ("CRITICAL", "HIGH", "MEDIUM", "LOW")
 UNKNOWN = "unknown"
+BUCKET_SECONDS = {"hour": 3600, "minute": 60}
 
 
 def _is_valid(alert):
@@ -75,6 +76,7 @@ def build_report(alerts, start, end, top_n, time_bucket="hour"):
     by_sid = build_sid_stats(valid)
     by_classtype = build_classtype_stats(valid)
     src_rows, dst_rows = build_ip_stats(valid)
+    by_protocol, by_app = build_protocol_stats(valid)
     return {
         "period": {"from": _to_iso(start), "to": _to_iso(end)},
         "generated_at": datetime.now(timezone.utc).isoformat(),
@@ -85,6 +87,10 @@ def build_report(alerts, start, end, top_n, time_bucket="hour"):
         "by_classtype": by_classtype,
         "top_src_ips": src_rows[:n],
         "top_dst_ips": dst_rows[:n],
+        "by_protocol": by_protocol,
+        "by_application_protocol": by_app,
+        "time_bucket": time_bucket,
+        "timeline": build_timeline(valid, time_bucket),
     }
 
 
@@ -142,3 +148,29 @@ def build_classtype_stats(alerts):
 def build_ip_stats(alerts):
     """Return (source rows, destination rows), each ranked."""
     return _value_rows(alerts, "src_ip"), _value_rows(alerts, "dst_ip")
+
+
+def build_protocol_stats(alerts):
+    """Return (transport rows, application rows). A missing value is "unknown"."""
+    return (_value_rows(alerts, "protocol"),
+            _value_rows(alerts, "application_protocol"))
+
+
+def build_timeline(alerts, time_bucket="hour"):
+    """Return rows {bucket, alerts, events} sorted by time.
+
+    The bucket is the start of the hour (or minute) of `first_seen_ts`, in UTC.
+    Buckets with no alert are not listed.
+    """
+    if time_bucket not in BUCKET_SECONDS:
+        raise ValueError(f"time_bucket must be 'hour' or 'minute', got {time_bucket!r}")
+    size = BUCKET_SECONDS[time_bucket]
+    groups = _group(alerts, lambda a: int(a["first_seen_ts"] // size) * size)
+    return [
+        {
+            "bucket": datetime.fromtimestamp(ts, tz=timezone.utc).isoformat(),
+            "alerts": row["alerts"],
+            "events": row["events"],
+        }
+        for ts, row in sorted(groups.items())
+    ]
