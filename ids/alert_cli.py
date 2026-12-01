@@ -4,6 +4,7 @@ The alert stage reads Detection Events (rule match records) from a JSON Lines fi
 The report command reads only the alert repository.
 """
 
+import argparse
 import json
 import sys
 from collections import Counter
@@ -63,3 +64,15 @@ def run_alert_stage(
 
 def _with_storage_path(config: AlertConfig, path: Path) -> AlertConfig:
     return replace(config, storage_path=path)
+
+
+def alert_main(argv: list[str]) -> int:
+    parser = argparse.ArgumentParser(
+        prog="main.py alert", description="Turn a file of Detection Events (matches.jsonl) into stored alerts."
+    )
+    parser.add_argument("--alert-config", metavar="FILE", required=True, help="the alert config FILE")
+    parser.add_argument("--detections", metavar="FILE", required=True, help="read Detection Events from FILE")
+    parser.add_argument("--alerts-output", metavar="FILE", default=None, help="override storage.path of the config")
+    parser.add_argument("--show-alerts", action="store_true", help="print one short line for each alert")
+    args = parser.parse_args(argv)
+    return run_alert_stage(args.alert_config, args.detections, args.alerts_output, args.show_alerts)
